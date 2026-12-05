@@ -585,6 +585,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1220628560}
+  - component: {fileID: 1220628562}
+  - component: {fileID: 1220628561}
   m_Layer: 0
   m_Name: Player cap
   m_TagString: Untagged
@@ -611,6 +613,50 @@ Transform:
   - {fileID: 1734974677}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1220628561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1220628559}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de3c16697eb18cb4492f811ff7039b97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FirstPersonController
+  cameraTransform: {fileID: 330585546}
+  walkSpeed: 4.5
+  sprintSpeed: 7
+  jumpHeight: 1.1
+  gravity: -20
+  mouseSensitivity: 0.1
+  maxLookAngle: 85
+--- !u!143 &1220628562
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1220628559}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 2
+  m_Radius: 0.5
+  m_SlopeLimit: 45
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.08
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1324312969
 GameObject:
   m_ObjectHideFlags: 0
@@ -624,7 +670,6 @@ GameObject:
   - component: {fileID: 1324312974}
   - component: {fileID: 1324312973}
   - component: {fileID: 1324312972}
-  - component: {fileID: 1324312971}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -647,25 +692,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1220628560}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1324312971
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1324312969}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de3c16697eb18cb4492f811ff7039b97, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FirstPersonController
-  cameraTransform: {fileID: 330585546}
-  walkSpeed: 4.5
-  sprintSpeed: 7
-  jumpHeight: 1.1
-  gravity: -20
-  mouseSensitivity: 0.1
-  maxLookAngle: 85
 --- !u!143 &1324312972
 CharacterController:
   m_ObjectHideFlags: 0
@@ -682,7 +708,7 @@ CharacterController:
     m_Bits: 0
   m_LayerOverridePriority: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Height: 2
   m_Radius: 0.5

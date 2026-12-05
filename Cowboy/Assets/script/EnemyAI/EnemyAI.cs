@@ -115,6 +115,12 @@ public class EnemyAI : MonoBehaviour, IShootable
         bullet.Launch(bulletSpeed, transform, null); // null = not the player's shot
     }
 
+    public void Kill()
+    {
+        health = 1;
+        OnShot(default);
+    }
+
     public void OnShot(RaycastHit hit)
     {
         if (dead) return;
@@ -124,6 +130,7 @@ public class EnemyAI : MonoBehaviour, IShootable
         if (health <= 0)
         {
             dead = true;
+            if (FocusAbility.Instance != null) FocusAbility.Instance.AddFocus(20f);
             Destroy(gameObject);
         }
     }

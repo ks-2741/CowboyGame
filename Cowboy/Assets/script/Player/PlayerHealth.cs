@@ -9,6 +9,12 @@ public class PlayerHealth : MonoBehaviour, IShootable
 
     private void Awake() => Health = maxHealth;
 
+    public void Kill()
+    {
+        Health = Mathf.Min(Health, 1);
+        OnShot(default);
+    }
+
     public void OnShot(RaycastHit hit)
     {
         if (Health <= 0) return;

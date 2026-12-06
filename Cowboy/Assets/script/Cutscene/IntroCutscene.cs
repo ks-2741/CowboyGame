@@ -56,6 +56,14 @@ public class IntroCutscene : MonoBehaviour
         StartCoroutine(Play());
     }
 
+    // Used by the dev cheats
+    public void Skip()
+    {
+        if (!playing) return;
+        StopAllCoroutines();
+        StartCoroutine(BeginGame());
+    }
+
     private void Update()
     {
         if (playing && Input.GetKeyDown(skipKey))

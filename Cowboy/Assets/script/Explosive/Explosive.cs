@@ -39,12 +39,20 @@ public class Explosive : MonoBehaviour, IShootable
             if (target != null && !ReferenceEquals(target, this)) targets.Add(target);
         }
 
+        int kills = 0;
         foreach (IShootable target in targets)
         {
-            if (target is EnemyAI enemy) enemy.Kill();
+            if (target is EnemyAI enemy)
+            {
+                bool wasAlive = !enemy.IsDead;
+                enemy.Kill();
+                if (wasAlive && enemy.IsDead) kills++;
+            }
             else if (target is PlayerHealth player) { if (killsPlayer) player.Kill(); }
             else target.OnShot(default); // other barrels chain
         }
+
+        if (DirectorScore.Instance != null) DirectorScore.Instance.RegisterExplosion(kills);
 
         Destroy(gameObject);
     }

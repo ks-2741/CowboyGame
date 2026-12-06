@@ -7,11 +7,6 @@ public class FocusAbility : MonoBehaviour
     [SerializeField, Range(0.1f, 1f)] private float slowScale = 0.3f;
     [SerializeField] private float blendSpeed = 6f;
 
-    [SerializeField] private bool toggleAim = false;     // click on, click off
-
-    [Header("Development")]
-    [SerializeField] private bool infiniteFocus = false; // bar never drains
-
     [Header("Focus Meter")]
     [SerializeField] private float maxFocus = 100f;
     [SerializeField] private float drainPerSecond = 25f;
@@ -34,20 +29,20 @@ public class FocusAbility : MonoBehaviour
 
     private void Update()
     {
-        if (infiniteFocus) focus = maxFocus;
+        if (DevCheats.InfiniteFocus) focus = maxFocus;
 
         if (Input.GetKeyDown(focusKey))
         {
-            if (toggleAim && IsActive) IsActive = false;
+            if (DevCheats.ToggleAim && IsActive) IsActive = false;
             else if (focus >= minimumToStart) IsActive = true;
         }
 
-        if (!toggleAim && !Input.GetKey(focusKey)) IsActive = false;
+        if (!DevCheats.ToggleAim && !Input.GetKey(focusKey)) IsActive = false;
         if (focus <= 0f) IsActive = false; // forced out when empty
 
         // Unscaled time, so the meter runs in real seconds
         float change = IsActive ? -drainPerSecond : regenPerSecond;
-        if (!infiniteFocus) AddFocus(change * Time.unscaledDeltaTime);
+        if (!DevCheats.InfiniteFocus) AddFocus(change * Time.unscaledDeltaTime);
 
         float target = IsActive ? slowScale : 1f;
         SetTimeScale(Mathf.MoveTowards(Time.timeScale, target, blendSpeed * Time.unscaledDeltaTime));

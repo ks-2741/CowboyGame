@@ -37,6 +37,7 @@ public class Revolver : MonoBehaviour
 
     private void Update()
     {
+        if (DevCheats.InfiniteAmmo) Ammo = maxAmmo;
         if (IsReloading) return;
 
         if (Input.GetKeyDown(KeyCode.R) && Ammo < maxAmmo)

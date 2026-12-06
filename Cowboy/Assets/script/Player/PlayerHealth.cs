@@ -17,7 +17,7 @@ public class PlayerHealth : MonoBehaviour, IShootable
 
     public void OnShot(RaycastHit hit)
     {
-        if (Health <= 0) return;
+        if (Health <= 0 || DevCheats.GodMode) return;
 
         Health--;
         Debug.Log($"Player health: {Health}/{maxHealth}");

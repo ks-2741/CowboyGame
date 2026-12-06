@@ -14,7 +14,6 @@ public class FinalQTE : MonoBehaviour
     [SerializeField] private int arrowCount = 6;
     [SerializeField] private float timePerArrow = 1.5f;
     [SerializeField] private float introDelay = 2f;
-    [SerializeField] private KeyCode testKey = KeyCode.T; // development only
 
     [Header("Final Shot")]
     [SerializeField] private Transform hero;       // downed player in EndScene
@@ -44,8 +43,7 @@ public class FinalQTE : MonoBehaviour
 
     private void Update()
     {
-        if (state == State.Waiting && Input.GetKeyDown(testKey)) StartQTE();
-        else if (state == State.Input) ReadInput();
+        if (state == State.Input) ReadInput();
         else if ((state == State.Won || state == State.Lost) && Input.GetKeyDown(KeyCode.R))
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
@@ -140,6 +138,9 @@ public class FinalQTE : MonoBehaviour
 
         yield return new WaitForSecondsRealtime(0.5f);
         state = won ? State.Won : State.Lost;
+
+        yield return new WaitForSecondsRealtime(2f);
+        if (DirectorScore.Instance != null) DirectorScore.Instance.ShowResults(won);
     }
 
     private IEnumerator KnockDown(Transform body, Vector3 shotDirection)
@@ -188,6 +189,9 @@ public class FinalQTE : MonoBehaviour
 
     private void OnGUI()
     {
+        // The director's screen takes over
+        if (DirectorScore.Instance != null && DirectorScore.Instance.IsShowing) return;
+
         var style = new GUIStyle(GUI.skin.label)
         {
             alignment = TextAnchor.MiddleCenter,

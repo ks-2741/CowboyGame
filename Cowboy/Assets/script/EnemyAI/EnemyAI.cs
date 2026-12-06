@@ -145,12 +145,77 @@ public class EnemyAI : MonoBehaviour, IShootable
 
     private bool immortal;
 
+    [Header("Death Roll")]
+    [SerializeField] private float fallTime = 0.4f;
+    [SerializeField] private float fallDrop = 0.5f;
+    [SerializeField] private float rollTime = 0.8f;
+    [SerializeField] private float rollDistance = 1.2f;
+
+    public bool IsDead => dead;
+
+    private void Die()
+    {
+        // Explosion kills are counted together by the Explosive script
+        if (!killedByExplosion && DirectorScore.Instance != null)
+            DirectorScore.Instance.RegisterShotKill();
+
+        // Stop moving, and let bullets pass through the body
+        if (agent != null) agent.enabled = false;
+        foreach (Collider col in GetComponentsInChildren<Collider>()) col.enabled = false;
+
+        StartCoroutine(KnockDown());
+    }
+
+    // Uses scaled time, so deaths play in slow motion during focus
+    private System.Collections.IEnumerator KnockDown()
+    {
+        // 1. Fall backwards
+        Vector3 back = -transform.forward;
+        back.y = 0f;
+        back.Normalize();
+
+        Quaternion startRotation = transform.rotation;
+        Quaternion lying =
+            Quaternion.AngleAxis(90f, Vector3.Cross(Vector3.up, back)) * startRotation;
+        Vector3 startPosition = transform.position;
+        Vector3 landing = startPosition + back * 0.5f + Vector3.down * fallDrop;
+
+        for (float t = 0f; t < fallTime; t += Time.deltaTime)
+        {
+            float p = (t / fallTime) * (t / fallTime);
+            transform.SetPositionAndRotation(
+                Vector3.Lerp(startPosition, landing, p),
+                Quaternion.Slerp(startRotation, lying, p));
+            yield return null;
+        }
+
+        // 2. Roll over
+        Vector3 axis = lying * Vector3.up;
+        Vector3 rollEnd = landing + Vector3.Cross(axis, Vector3.up).normalized * rollDistance;
+
+        for (float t = 0f; t < rollTime; t += Time.deltaTime)
+        {
+            float p = Mathf.SmoothStep(0f, 1f, t / rollTime);
+            transform.SetPositionAndRotation(
+                Vector3.Lerp(landing, rollEnd, p),
+                Quaternion.AngleAxis(360f * p, axis) * lying);
+            yield return null;
+        }
+
+        transform.SetPositionAndRotation(rollEnd, lying);
+    }
+
     public void SetImmortal(bool value) => immortal = value;
 
+    private bool killedByExplosion;
+
+    // Used by explosions
     public void Kill()
     {
+        killedByExplosion = true;
         health = 1;
         OnShot(default);
+        if (!dead) killedByExplosion = false;
     }
 
     public void OnShot(RaycastHit hit)
@@ -164,7 +229,7 @@ public class EnemyAI : MonoBehaviour, IShootable
         {
             dead = true;
             if (FocusAbility.Instance != null) FocusAbility.Instance.AddFocus(20f);
-            Destroy(gameObject);
+            Die();
         }
     }
 

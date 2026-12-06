@@ -54,10 +54,23 @@ public class RoofCutscene : MonoBehaviour
         }
     }
 
+    // Used by the dev cheats
+    public void ForceStart()
+    {
+        if (started) return;
+        started = true;
+
+        // Remove the bar fight so nobody shoots at you on the roof
+        foreach (EnemyAI enemy in gunslingers)
+            if (enemy != null) enemy.gameObject.SetActive(false);
+
+        StartCoroutine(Play());
+    }
+
     private bool AllDead()
     {
         foreach (EnemyAI enemy in gunslingers)
-            if (enemy != null) return false; // dead enemies are destroyed
+            if (enemy != null && !enemy.IsDead) return false;
 
         return gunslingers.Length > 0;
     }

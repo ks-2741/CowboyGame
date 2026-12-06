@@ -27,9 +27,9 @@ public class CameraSequence : MonoBehaviour
         {
             Shot shot = shots[i];
 
-            // Cut to this camera
-            for (int j = 0; j < shots.Length; j++)
-                shots[j].camera.gameObject.SetActive(j == i);
+            // Cut to this camera (works even if several shots share one camera)
+            foreach (Shot other in shots) other.camera.gameObject.SetActive(false);
+            shot.camera.gameObject.SetActive(true);
 
             if (shot.endPoint != null)
             {

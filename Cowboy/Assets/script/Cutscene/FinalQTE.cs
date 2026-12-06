@@ -16,7 +16,20 @@ public class FinalQTE : MonoBehaviour
     [SerializeField] private float introDelay = 2f;
     [SerializeField] private KeyCode testKey = KeyCode.T; // development only
 
-    private enum State { Waiting, Intro, Input, Won, Lost }
+    [Header("Final Shot")]
+    [SerializeField] private Transform hero;       // downed player in EndScene
+    [SerializeField] private Transform boss;
+    [SerializeField] private Transform heroMuzzle;
+    [SerializeField] private Transform bossMuzzle;
+    [SerializeField] private float shotDelay = 0.5f;
+    [SerializeField] private float shotSpeed = 12f; // slow, for drama
+    [SerializeField] private float bulletSize = 0.12f;
+    [SerializeField] private float fallTime = 0.4f;
+    [SerializeField] private float fallDrop = 0.5f; // how far a standing body sinks
+    [SerializeField] private float rollTime = 0.8f;
+    [SerializeField] private float rollDistance = 1.2f;
+
+    private enum State { Waiting, Intro, Input, Shooting, Won, Lost }
 
     private static readonly KeyCode[] Keys =
         { KeyCode.UpArrow, KeyCode.DownArrow, KeyCode.LeftArrow, KeyCode.RightArrow };
@@ -95,8 +108,82 @@ public class FinalQTE : MonoBehaviour
 
     private void Finish(bool won)
     {
-        state = won ? State.Won : State.Lost;
+        state = State.Shooting;
         Debug.Log(won ? "QTE passed" : "QTE failed");
+        StartCoroutine(FinalShot(won));
+    }
+
+    private IEnumerator FinalShot(bool won)
+    {
+        Transform muzzle = won ? heroMuzzle : bossMuzzle;
+        Transform loser = won ? boss : hero;
+
+        yield return new WaitForSecondsRealtime(shotDelay);
+
+        // Visual-only bullet, so it cannot miss or be blocked
+        GameObject bullet = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        Destroy(bullet.GetComponent<Collider>());
+        bullet.transform.localScale = Vector3.one * bulletSize;
+
+        Vector3 from = muzzle.position;
+        Vector3 to = loser.position;
+        float flight = Vector3.Distance(from, to) / shotSpeed;
+
+        for (float t = 0f; t < flight; t += Time.unscaledDeltaTime)
+        {
+            bullet.transform.position = Vector3.Lerp(from, to, t / flight);
+            yield return null;
+        }
+
+        Destroy(bullet);
+        yield return KnockDown(loser, to - from);
+
+        yield return new WaitForSecondsRealtime(0.5f);
+        state = won ? State.Won : State.Lost;
+    }
+
+    private IEnumerator KnockDown(Transform body, Vector3 shotDirection)
+    {
+        shotDirection.y = 0f;
+        shotDirection.Normalize();
+
+        // 1. A standing body falls backwards, away from the shot
+        if (Vector3.Dot(body.up, Vector3.up) > 0.7f)
+        {
+            Quaternion startRotation = body.rotation;
+            Quaternion endRotation =
+                Quaternion.AngleAxis(90f, Vector3.Cross(Vector3.up, shotDirection)) * startRotation;
+            Vector3 startPosition = body.position;
+            Vector3 endPosition = startPosition + shotDirection * 0.5f + Vector3.down * fallDrop;
+
+            for (float t = 0f; t < fallTime; t += Time.unscaledDeltaTime)
+            {
+                float p = (t / fallTime) * (t / fallTime); // speeds up like a fall
+                body.SetPositionAndRotation(
+                    Vector3.Lerp(startPosition, endPosition, p),
+                    Quaternion.Slerp(startRotation, endRotation, p));
+                yield return null;
+            }
+
+            body.SetPositionAndRotation(endPosition, endRotation);
+        }
+
+        // 2. Roll over along the ground
+        Vector3 axis = body.up; // the long axis of a lying capsule
+        Vector3 rollStart = body.position;
+        Vector3 rollEnd = rollStart + Vector3.Cross(axis, Vector3.up).normalized * rollDistance;
+        Quaternion lying = body.rotation;
+
+        for (float t = 0f; t < rollTime; t += Time.unscaledDeltaTime)
+        {
+            float p = Mathf.SmoothStep(0f, 1f, t / rollTime);
+            body.SetPositionAndRotation(
+                Vector3.Lerp(rollStart, rollEnd, p),
+                Quaternion.AngleAxis(360f * p, axis) * lying);
+            yield return null;
+        }
+
+        body.SetPositionAndRotation(rollEnd, lying);
     }
 
     private void OnGUI()

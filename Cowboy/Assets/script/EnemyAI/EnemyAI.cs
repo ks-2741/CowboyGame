@@ -20,6 +20,9 @@ public class EnemyAI : MonoBehaviour, IShootable
     [SerializeField] private float firstShotDelay = 0.8f;
     [SerializeField] private float spreadAngle = 3f;
 
+    [Header("Debug")]
+    [SerializeField] private bool showDebug = false;
+
     [Header("Health")]
     [SerializeField] private int health = 1;
 
@@ -35,13 +38,37 @@ public class EnemyAI : MonoBehaviour, IShootable
         agent.updateRotation = false;
         agent.enabled = canMove;
 
-        PlayerHealth target = FindFirstObjectByType<PlayerHealth>();
-        if (target != null) player = target.GetComponent<CharacterController>();
+        FindPlayer();
+    }
+
+    // Only accept an object with BOTH PlayerHealth and a CharacterController
+    private void FindPlayer()
+    {
+        foreach (PlayerHealth target in FindObjectsByType<PlayerHealth>(FindObjectsSortMode.None))
+        {
+            CharacterController found = target.GetComponent<CharacterController>();
+            if (found != null) player = found;
+        }
+    }
+
+    private float nextDebugTime;
+
+    private void DebugState(string message)
+    {
+        if (!showDebug || Time.unscaledTime < nextDebugTime) return;
+        nextDebugTime = Time.unscaledTime + 1f;
+        Debug.Log($"{name}: {message}", this);
     }
 
     private void Update()
     {
-        if (player == null || dead) return;
+        if (dead) return;
+        if (player == null) FindPlayer();
+        if (player == null || !player.gameObject.activeInHierarchy)
+        {
+            DebugState("no active player found");
+            return;
+        }
 
         float distance = Vector3.Distance(transform.position, player.transform.position);
         if (!alerted)
@@ -52,6 +79,7 @@ public class EnemyAI : MonoBehaviour, IShootable
 
         FacePlayer();
         bool canSee = CanSeePlayer();
+        DebugState($"distance {distance:F1}, can see player: {canSee}");
 
         if (canMove && agent.isOnNavMesh) Move(distance, canSee);
 
@@ -115,6 +143,10 @@ public class EnemyAI : MonoBehaviour, IShootable
         bullet.Launch(bulletSpeed, transform, null); // null = not the player's shot
     }
 
+    private bool immortal;
+
+    public void SetImmortal(bool value) => immortal = value;
+
     public void Kill()
     {
         health = 1;
@@ -126,6 +158,7 @@ public class EnemyAI : MonoBehaviour, IShootable
         if (dead) return;
 
         Alert();
+        if (immortal) return;
         health--;
         if (health <= 0)
         {

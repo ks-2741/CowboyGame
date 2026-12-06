@@ -32,6 +32,9 @@ public class Revolver : MonoBehaviour
         Ammo = maxAmmo;
     }
 
+    // A cutscene hiding the player stops the reload, so reset it
+    private void OnDisable() => IsReloading = false;
+
     private void Update()
     {
         if (IsReloading) return;

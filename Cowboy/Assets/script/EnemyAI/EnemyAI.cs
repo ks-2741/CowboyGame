@@ -126,7 +126,7 @@ public class EnemyAI : MonoBehaviour, IShootable
         Vector3 toPlayer = player.bounds.center - muzzle.position;
 
         return Bullet.FindHit(muzzle.position, toPlayer.normalized, toPlayer.magnitude + 1f,
-                              transform, out RaycastHit hit)
+                              transform, out RaycastHit hit, true)
                && hit.transform.IsChildOf(player.transform);
     }
 

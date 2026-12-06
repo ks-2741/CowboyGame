@@ -78,6 +78,11 @@ public class IntroCutscene : MonoBehaviour
         // Opening shot runs while the scene plays
         followCam.SetActive(false);
         openingCam.SetActive(true);
+
+        // Wait for the clapperboard to finish
+        while (TakeManager.Slating) yield return null;
+        Debug.Log($"Intro starting (take {TakeManager.Take}, timeScale {Time.timeScale})");
+
         StartCoroutine(SwitchCamera());
 
         // 1. Walk into the bar

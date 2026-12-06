@@ -37,7 +37,10 @@ public class RoofCutscene : MonoBehaviour
         // Save positions now, so the path cannot move along with the runner
         insidePoints = System.Array.ConvertAll(insidePath, p => p.position);
         outsidePoints = System.Array.ConvertAll(outsidePath, p => p.position);
-        runnerAI = runner.GetComponent<EnemyAI>();
+
+        // Move the object that holds the AI, even if a child was assigned
+        runnerAI = runner.GetComponentInParent<EnemyAI>();
+        if (runnerAI != null) runner = runnerAI.transform;
     }
 
     private void Start()
@@ -96,7 +99,7 @@ public class RoofCutscene : MonoBehaviour
         cutsceneRoot.SetActive(true);
         outsideCam.SetActive(false);
         insideCam.SetActive(true);
-        runner.position = insidePoints[0];
+        yield return PlaceRunner(insidePoints);
 
         yield return Fade(0f);
         yield return Run(insidePoints);
@@ -105,7 +108,7 @@ public class RoofCutscene : MonoBehaviour
         // 2. Outside: door to the roof
         insideCam.SetActive(false);
         outsideCam.SetActive(true);
-        runner.position = outsidePoints[0];
+        yield return PlaceRunner(outsidePoints);
 
         yield return Fade(0f);
         yield return Run(outsidePoints);
@@ -130,6 +133,23 @@ public class RoofCutscene : MonoBehaviour
             runnerAI.SetImmortal(false);
             runnerAI.enabled = true;
         }
+    }
+
+    // Hide, move, then show him, so he never appears in his old spot
+    private IEnumerator PlaceRunner(Vector3[] path)
+    {
+        runner.gameObject.SetActive(false);
+        runner.position = path[0];
+
+        Vector3 flat = (path.Length > 1 ? path[1] : path[0]) - path[0];
+        flat.y = 0f;
+        if (flat.sqrMagnitude > 0.01f) runner.rotation = Quaternion.LookRotation(flat);
+
+        Physics.SyncTransforms();
+        runner.gameObject.SetActive(true);
+        yield return null; // one frame, so the move is applied before the fade-in
+
+        Debug.Log($"Runner placed at {runner.position}");
     }
 
     private IEnumerator Run(Vector3[] path)

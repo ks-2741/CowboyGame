@@ -30,6 +30,12 @@ public class KillBox : MonoBehaviour
 
     public void Restart()
     {
+        if (TakeManager.Instance != null)
+        {
+            TakeManager.Instance.CutAndRestart();
+            return;
+        }
+
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }

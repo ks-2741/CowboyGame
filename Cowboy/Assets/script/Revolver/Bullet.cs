@@ -27,11 +27,11 @@ public class Bullet : MonoBehaviour
         float step = speed * Time.deltaTime;
 
         // Check the path ahead so fast bullets cannot pass through objects
-        if (FindHit(transform.position, transform.forward, step, owner, out RaycastHit hit))
+        // gun == null means an enemy shot this, so it passes through other enemies
+        if (FindHit(transform.position, transform.forward, step, owner, out RaycastHit hit, gun == null))
         {
             IShootable target = hit.collider.GetComponentInParent<IShootable>();
-            bool friendlyFire = gun == null && target is EnemyAI;
-            if (!friendlyFire) target?.OnShot(hit);
+            target?.OnShot(hit);
             Finish(target != null);
             return;
         }
@@ -50,7 +50,8 @@ public class Bullet : MonoBehaviour
 
     // Closest solid hit that is not part of the shooter
     public static bool FindHit(Vector3 origin, Vector3 direction, float distance,
-                               Transform ignore, out RaycastHit closest)
+                               Transform ignore, out RaycastHit closest,
+                               bool ignoreEnemies = false)
     {
         closest = default;
         float best = float.MaxValue;
@@ -59,6 +60,7 @@ public class Bullet : MonoBehaviour
                      Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {
             if (ignore != null && hit.transform.IsChildOf(ignore)) continue;
+            if (ignoreEnemies && hit.collider.GetComponentInParent<EnemyAI>() != null) continue;
             if (hit.distance < best)
             {
                 best = hit.distance;

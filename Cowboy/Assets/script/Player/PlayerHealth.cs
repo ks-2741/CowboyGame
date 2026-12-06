@@ -23,6 +23,10 @@ public class PlayerHealth : MonoBehaviour, IShootable
         Debug.Log($"Player health: {Health}/{maxHealth}");
 
         if (Health <= 0)
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        {
+            // "CUT!", then the next take
+            if (TakeManager.Instance != null) TakeManager.Instance.CutAndRestart();
+            else SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
     }
 }

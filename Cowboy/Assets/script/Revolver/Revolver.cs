@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
+[RequireComponent(typeof(AudioSource))]
 public class Revolver : MonoBehaviour
 {
     [Header("References")]
@@ -15,6 +16,10 @@ public class Revolver : MonoBehaviour
     [SerializeField] private float bulletSpeed = 80f;
     [SerializeField] private float aimRange = 200f;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip shotClip;
+    [Range(0f, 1f)][SerializeField] private float shotVolume = 0.8f;
+
     public int Ammo { get; private set; }
     public bool IsReloading { get; private set; }
     public int ShotsFired { get; private set; }
@@ -22,6 +27,7 @@ public class Revolver : MonoBehaviour
     public int ShotsMissed { get; private set; }
 
     private Transform owner;
+    private AudioSource audioSource;
     private float nextShotTime;
 
     private void Awake()
@@ -30,6 +36,10 @@ public class Revolver : MonoBehaviour
         CharacterController body = GetComponentInParent<CharacterController>();
         owner = body != null ? body.transform : transform.root;
         Ammo = maxAmmo;
+
+        audioSource = GetComponent<AudioSource>();
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 0f; // 2D: same volume wherever the camera is
     }
 
     // A cutscene hiding the player stops the reload, so reset it
@@ -55,6 +65,8 @@ public class Revolver : MonoBehaviour
         ShotsFired++;
         nextShotTime = Time.time + timeBetweenShots;
 
+        PlayShotSound();
+
         // Find what the centre of the screen is looking at
         Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         Vector3 aimPoint = ray.GetPoint(aimRange);
@@ -67,6 +79,14 @@ public class Revolver : MonoBehaviour
         bullet.Launch(bulletSpeed, owner, this);
 
         Debug.Log($"Ammo: {Ammo}/{maxAmmo}");
+    }
+
+    private void PlayShotSound()
+    {
+        if (shotClip == null) return;
+
+        audioSource.pitch = Random.Range(0.95f, 1.05f); // slight variation so it doesn't sound repetitive
+        audioSource.PlayOneShot(shotClip, shotVolume);
     }
 
     private IEnumerator Reload()
